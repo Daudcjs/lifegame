@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Life Game</title>
+  <style>
+    .cell {
+      display: inline-block;
+      border: 1px solid white;
+      background-color: lightgray;
+      width: 10px;
+      height: 10px;
+      margin: 0px 0px;
+    }
+  </style>
+</head>
+<body>
+  <button onclick="clearWorld();">clear</button>
+  <button onclick="stopSim();">stop</button>
+  <button onclick="NextGeneration();">next</button>
+  <button onclick="startSim();">start</button>
+  <button id="intro-btn" onclick="introName();">intro</button>
+  <hr>
+  <div style="line-height:10px;"></div>
+
+  <hr>
+  <p>Made by <span id="author-name">20233128 조은</span></p>
+
+  <script>
+    const size = 20;
+    const arraySize = size * size;
+    const neighbor = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+    var curr = new Array(arraySize).fill(0);
+    var next = new Array(arraySize).fill(0);
+    var myInterval = null;
+    var generation = 0;
+
+    const div = document.querySelector('div');
+    for (let i = 0; i < size; i++) {
+      for (let j = 0; j < size; j++) {
+        const id = i * size + j;
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+        cell.id = String(id);
+        cell.onclick = (function(cid) {
+          return function() { Toggle(this, cid); };
+        })(id);
+        div.appendChild(cell);
+      }
+      div.appendChild(document.createElement('br'));
+    }
+
+    function Toggle(element, id) {
+      if (curr[id] === 1) {
+        curr[id] = 0;
+        element.style.backgroundColor = 'lightgray';
+      } else {
+        curr[id] = 1;
+        element.style.backgroundColor = 'gray';
+      }
+    }
+
+    function nextState(id) {
+      const i = Math.floor(id / size), j = id % size;
+      let count = 0;
+      for (const [di, dj] of neighbor) {
+        const ni = i + di, nj = j + dj;
+        if (ni >= 0 && ni < size && nj >= 0 && nj < size)
+          count += curr[ni * size + nj];
+      }
+      if (curr[id] === 1) return (count === 2 || count === 3) ? 1 : 0;
+      return count === 3 ? 1 : 0;
+    }
+
+    function NextGeneration() {
+      for (let id = 0; id < arraySize; id++) next[id] = nextState(id);
+      for (let id = 0; id < arraySize; id++) curr[id] = next[id];
+      generation++;
+      drawWorld();
+    }
+
+    function drawWorld() {
+      for (let id = 0; id < arraySize; id++) {
+        const el = document.getElementById(String(id));
+        el.style.backgroundColor = curr[id] ? 'gray' : 'lightgray';
+      }
+    }
+
+    function clearWorld() {
+      stopSim();
+      curr.fill(0);
+      generation = 0;
+      drawWorld();
+    }
+
+    function stopSim() {
+      if (myInterval) { clearInterval(myInterval); myInterval = null; }
+    }
+
+    function startSim() {
+      stopSim();
+      myInterval = setInterval(NextGeneration, 300);
+    }
+
+    const INTRO_PATTERN = [
+        0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+        0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+        0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+        0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+        0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+        0,0,1,1,1,1,1,1,1,0,0,0,1,1,1,1,0,0,0,0,
+        0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,1,0,0,0,
+        0,0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1,0,0,0,
+        0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,1,0,0,0,
+        0,0,0,0,1,0,1,0,0,0,0,0,1,1,1,1,0,0,0,0,
+        0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,
+        0,0,1,0,0,0,0,0,1,0,1,1,1,1,1,1,1,1,0,0,
+        0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+        0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,
+        0,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,0,0,0,
+        0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+        0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+        0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+        0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+        0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+
+    function introName() {
+      stopSim();
+      generation = 0;
+      for (let id = 0; id < arraySize; id++) curr[id] = INTRO_PATTERN[id];
+      drawWorld();
+    }
+
+    drawWorld();
+  </script>
+</body>
+</html>
